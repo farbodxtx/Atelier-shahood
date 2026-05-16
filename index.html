@@ -1,0 +1,1139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Atelier Shahood — Farima Soltani</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+<link rel="icon" type="image/png" href="assets/logo.png" />
+<style>
+  /* — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — */
+  /* ATELIER SHAHOOD · brutalist editorial system                  */
+  /* — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — */
+  :root{
+    --bg: #0E0D0B;
+    --bg-2: #15130F;
+    --fg: #E8DFD2;
+    --fg-dim: #8A8377;
+    --line: #2A2722;
+    --line-2: #3A352E;
+    --ox: #C84B1F;
+    --moss: #324A3D;
+    --bone: #E8DFD2;
+    --pad: clamp(16px, 2.2vw, 28px);
+    --max: 1840px;
+  }
+  *,*::before,*::after{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  html{ background:var(--bg); color:var(--fg); -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
+  body{
+    font-family:"Space Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+    font-size:13px;
+    line-height:1.55;
+    letter-spacing:.01em;
+    cursor:none;
+    overflow-x:hidden;
+  }
+  ::selection{ background:var(--ox); color:var(--bg); }
+
+  /* film grain overlay */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/></svg>");
+    opacity:.18; mix-blend-mode:overlay;
+    pointer-events:none; z-index:9000;
+  }
+
+  /* — type — */
+  .serif{ font-family:"Instrument Serif", "Times New Roman", serif; font-weight:400; letter-spacing:-.01em; }
+  .mono{ font-family:"Space Mono", monospace; }
+  .upper{ text-transform:uppercase; letter-spacing:.18em; font-size:11px; }
+  .micro{ font-size:10.5px; letter-spacing:.22em; text-transform:uppercase; color:var(--fg-dim); }
+  .num{ font-variant-numeric: tabular-nums; }
+  em{ font-style:italic; }
+  a{ color:inherit; text-decoration:none; }
+
+  /* — cursor — */
+  .cursor-dot,.cursor-ring{
+    position:fixed; top:0; left:0; pointer-events:none; z-index:10000;
+    transform:translate(-50%,-50%);
+    mix-blend-mode:difference;
+  }
+  .cursor-dot{ width:6px; height:6px; background:var(--bone); border-radius:50%; transition:width .25s, height .25s, background .25s; }
+  .cursor-ring{ width:34px; height:34px; border:1px solid var(--bone); border-radius:50%; transition:width .35s cubic-bezier(.2,.9,.2,1), height .35s cubic-bezier(.2,.9,.2,1), border-color .25s, transform .35s; }
+  body.is-hover .cursor-ring{ width:78px; height:78px; border-color:var(--ox); }
+  body.is-hover .cursor-dot{ width:0; height:0; }
+  body.is-press .cursor-ring{ width:24px; height:24px; }
+  .cursor-label{
+    position:fixed; top:0; left:0; pointer-events:none; z-index:10001;
+    transform:translate(20px, 16px);
+    font-family:"Space Mono", monospace; font-size:10.5px; letter-spacing:.22em; text-transform:uppercase;
+    color:var(--bone); background:var(--ox); padding:5px 9px;
+    opacity:0; transition:opacity .2s;
+  }
+  body.has-cursor-label .cursor-label{ opacity:1; }
+
+  /* — layout primitives — */
+  .container{ width:100%; max-width:var(--max); margin:0 auto; padding:0 var(--pad); }
+  .hr{ border:0; height:1px; background:var(--line); margin:0; }
+  .hr-2{ border:0; height:1px; background:var(--line-2); margin:0; }
+  .row{ display:flex; align-items:center; }
+  .between{ justify-content:space-between; }
+  .gap{ gap:24px; }
+
+  /* — top bar — */
+  .topbar{
+    position:fixed; top:0; left:0; right:0; z-index:200;
+    background:rgba(14,13,11,.72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar .inner{
+    display:grid; grid-template-columns: 1fr auto 1fr; align-items:center;
+    height:54px; padding:0 var(--pad);
+  }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand img{ width:22px; height:22px; filter: brightness(1.05); }
+  .brand .name{ font-family:"Instrument Serif", serif; font-size:18px; letter-spacing:.02em; }
+  .brand .name em{ color:var(--fg-dim); font-style:italic; }
+  nav.center{ display:flex; gap:26px; justify-self:center; }
+  nav.center a{ position:relative; padding:6px 0; }
+  nav.center a::after{ content:""; position:absolute; left:0; right:100%; bottom:0; height:1px; background:var(--ox); transition:right .35s ease; }
+  nav.center a:hover::after{ right:0; }
+  nav.center a.active::after{ right:0; background:var(--bone); }
+  .topbar .right{ justify-self:end; display:flex; align-items:center; gap:16px; }
+  .pill{
+    border:1px solid var(--line-2); padding:6px 10px; border-radius:0;
+    font-family:"Space Mono", monospace; font-size:10.5px; letter-spacing:.18em; text-transform:uppercase;
+    transition:background .25s, color .25s, border-color .25s;
+  }
+  .pill:hover{ background:var(--bone); color:var(--bg); border-color:var(--bone); }
+  .dot{ width:6px; height:6px; background:#69b27a; border-radius:50%; box-shadow:0 0 0 0 rgba(105,178,122,.6); animation: pulse 2s infinite; display:inline-block; vertical-align:1px; margin-right:6px;}
+  @keyframes pulse{ 0%{ box-shadow:0 0 0 0 rgba(105,178,122,.6);} 70%{ box-shadow:0 0 0 8px rgba(105,178,122,0);} 100%{ box-shadow:0 0 0 0 rgba(105,178,122,0);} }
+
+  /* — running clock & meta strip — */
+  .strip{
+    position:fixed; top:54px; left:0; right:0; z-index:190;
+    border-bottom:1px solid var(--line); background:var(--bg);
+    height:30px; display:grid; grid-template-columns: repeat(6, 1fr); align-items:center;
+  }
+  .strip > div{ padding:0 var(--pad); font-family:"Space Mono", monospace; font-size:10px; letter-spacing:.22em; text-transform:uppercase; color:var(--fg-dim); border-left:1px solid var(--line); }
+  .strip > div:first-child{ border-left:0; color:var(--bone); }
+  .strip .val{ color:var(--bone); }
+
+  /* — HERO — */
+  main{ padding-top:84px; }
+  .hero{ position:relative; min-height: calc(100vh - 84px); }
+  .hero-grid{
+    display:grid; grid-template-columns: 1.05fr .95fr; gap: 0;
+    border-top:1px solid var(--line);
+  }
+  .hero-left{ padding: 60px var(--pad) 40px; border-right:1px solid var(--line); position:relative; min-height: 80vh; }
+  .hero-right{ position:relative; overflow:hidden; min-height: 80vh; background:#0a0908; }
+  .hero-right .stack{ position:absolute; inset:0; }
+  .hero-right img{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+    opacity:0; transition: opacity 1.2s ease, transform 6s linear;
+    filter:saturate(.92) contrast(1.04) brightness(.95);
+  }
+  .hero-right img.on{ opacity:1; transform:scale(1.04); }
+  .hero-right .overlay{
+    position:absolute; inset:0;
+    background:
+      radial-gradient(120% 80% at 80% 20%, rgba(0,0,0,0) 0%, rgba(0,0,0,.55) 100%),
+      linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(14,13,11,.85) 100%);
+    pointer-events:none;
+  }
+  .hero-right .corner{
+    position:absolute; right:var(--pad); top:18px;
+    font-family:"Space Mono", monospace; font-size:10.5px; letter-spacing:.22em; text-transform:uppercase;
+    color:var(--bone); display:flex; gap:14px; align-items:center;
+  }
+  .hero-right .corner .sq{ width:8px; height:8px; background:var(--ox); display:inline-block; }
+  .hero-right .caption{
+    position:absolute; left:var(--pad); right:var(--pad); bottom:22px;
+    display:flex; justify-content:space-between; align-items:flex-end; gap:24px;
+    font-family:"Space Mono", monospace; font-size:11px; letter-spacing:.14em; color:var(--bone);
+  }
+  .hero-right .caption .title{ font-family:"Instrument Serif", serif; font-size:28px; line-height:1.1; letter-spacing:0; text-transform:none; }
+  .hero-right .caption .meta{ text-align:right; color:#cfc6b7; opacity:.85; }
+
+  /* — gigantic display type — */
+  .display{
+    font-family:"Instrument Serif", serif;
+    font-weight:400;
+    font-size: clamp(86px, 14.5vw, 240px);
+    line-height: .86;
+    letter-spacing: -0.025em;
+    color:var(--bone);
+  }
+  .display .it{ font-style:italic; color:var(--ox); }
+  .display .small{ display:inline-block; font-size:.42em; vertical-align:.8em; font-style:italic; color:var(--fg-dim); margin-left:.2em; }
+  .display .outline{ -webkit-text-stroke: 1px var(--bone); color:transparent; }
+  .display .b{ font-style:italic; }
+  .display .underline{ position:relative; }
+  .display .underline::after{ content:""; position:absolute; left:0; right:0; bottom:.12em; height:2px; background:var(--ox); transform:scaleX(0); transform-origin:left; transition:transform 1.2s cubic-bezier(.2,.9,.2,1) .4s; }
+  .display.in .underline::after{ transform:scaleX(1); }
+
+  .hero-tag{
+    display:grid; grid-template-columns:auto 1fr auto; gap:18px; align-items:center;
+    margin-bottom:36px; color:var(--fg-dim);
+  }
+  .hero-tag .line{ height:1px; background:var(--line-2); }
+  .hero-blurb{ max-width: 44ch; margin-top: 56px; font-size:13.5px; color:#cabfaf; line-height:1.7; }
+  .hero-blurb em{ color:var(--bone); font-family:"Instrument Serif", serif; font-size:1.18em; font-style:italic; letter-spacing:0; }
+  .hero-actions{ margin-top:36px; display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+  .btn{
+    display:inline-flex; align-items:center; gap:12px;
+    padding:14px 20px; border:1px solid var(--line-2); background:transparent; color:var(--bone);
+    font-family:"Space Mono", monospace; font-size:11px; letter-spacing:.22em; text-transform:uppercase;
+    transition: background .3s, color .3s, border-color .3s, transform .3s;
+    position:relative; overflow:hidden;
+  }
+  .btn .arrow{ width:16px; height:1px; background:var(--bone); position:relative; transition: background .3s; }
+  .btn .arrow::after{ content:""; position:absolute; right:-1px; top:-3px; width:7px; height:7px; border-right:1px solid var(--bone); border-top:1px solid var(--bone); transform:rotate(45deg); }
+  .btn:hover{ background:var(--bone); color:var(--bg); border-color:var(--bone); }
+  .btn:hover .arrow, .btn:hover .arrow::after{ background:var(--bg); border-color:var(--bg); }
+  .btn.ox{ background:var(--ox); border-color:var(--ox); color:var(--bone); }
+  .btn.ox:hover{ background:var(--bone); color:var(--bg); border-color:var(--bone); }
+
+  .hero-foot{
+    position:absolute; left:var(--pad); right:auto; bottom:24px; display:flex; gap:24px; align-items:center;
+    color:var(--fg-dim);
+  }
+  .scrolly{ display:flex; align-items:center; gap:10px; color:var(--bone); }
+  .scrolly .bar{ width:48px; height:1px; background:var(--bone); position:relative; overflow:hidden; }
+  .scrolly .bar::after{ content:""; position:absolute; left:-50%; width:50%; height:100%; background:var(--ox); animation: slide 2.4s infinite linear; }
+  @keyframes slide{ 0%{ left:-50%; } 100%{ left:100%; } }
+
+  /* — marquee — */
+  .marquee{
+    overflow:hidden; border-block:1px solid var(--line);
+    background:var(--bg);
+  }
+  .marquee .track{ display:flex; gap:48px; padding:18px 0; white-space:nowrap; animation: m 60s linear infinite; }
+  .marquee .track span{ font-family:"Instrument Serif", serif; font-size: clamp(28px, 4.2vw, 64px); letter-spacing:-.02em; color:var(--bone); display:inline-flex; align-items:center; gap:48px; }
+  .marquee .track span .sq{ width:10px; height:10px; background:var(--ox); display:inline-block; }
+  .marquee .track span .it{ font-style:italic; color:var(--fg-dim); }
+  @keyframes m{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+
+  /* — sections — */
+  section{ position:relative; }
+  .sec-head{
+    display:grid; grid-template-columns: 200px 1fr 200px; gap:24px; align-items:end;
+    padding: 64px var(--pad) 28px;
+    border-bottom:1px solid var(--line);
+  }
+  .sec-head .label{ font-family:"Space Mono", monospace; font-size:10.5px; letter-spacing:.22em; text-transform:uppercase; color:var(--fg-dim); }
+  .sec-head .title{ font-family:"Instrument Serif", serif; font-size: clamp(36px, 5.6vw, 84px); line-height:.95; letter-spacing:-.02em; color:var(--bone); }
+  .sec-head .title em{ color:var(--ox); }
+  .sec-head .meta{ text-align:right; color:var(--fg-dim); font-size:11px; letter-spacing:.14em; text-transform:uppercase; }
+  .sec-head .meta .num-big{ font-family:"Instrument Serif", serif; font-size:42px; letter-spacing:-.02em; color:var(--bone); display:block; line-height:1; margin-bottom:6px; }
+
+  /* — manifesto — */
+  .manifesto{ padding: 80px var(--pad) 90px; border-bottom:1px solid var(--line); }
+  .manifesto-grid{ display:grid; grid-template-columns: 1fr 1.4fr; gap: 80px; align-items:start; }
+  .manifesto .side{ position:sticky; top:120px; }
+  .manifesto .side .img{
+    aspect-ratio: 3/4; background:var(--bg-2); border:1px solid var(--line); position:relative; overflow:hidden;
+  }
+  .manifesto .side .img img{ width:100%; height:100%; object-fit:cover; filter:contrast(1.05) saturate(.95); }
+  .manifesto .side .img .tag{
+    position:absolute; left:0; bottom:0; background:var(--ox); color:var(--bone);
+    padding:8px 12px; font-family:"Space Mono", monospace; font-size:10.5px; letter-spacing:.22em; text-transform:uppercase;
+  }
+  .manifesto p{ font-family:"Instrument Serif", serif; font-size: clamp(20px, 1.7vw, 26px); line-height:1.45; color:var(--bone); margin:0 0 26px; max-width: 32ch; }
+  .manifesto p:first-of-type::first-letter{
+    font-family:"Instrument Serif", serif; font-size: 5.6em; line-height:.82; float:left; margin: .04em .12em 0 -.04em; color:var(--ox); font-style:italic;
+  }
+  .manifesto .quote{ font-style:italic; color:var(--bone); border-left:2px solid var(--ox); padding-left:20px; font-size: clamp(22px, 2vw, 32px); margin-left:0; }
+  .manifesto .sign{ margin-top:60px; display:flex; gap:18px; align-items:center; }
+  .manifesto .sign svg{ width:130px; height:auto; }
+  .manifesto .sign .who{ color:var(--fg-dim); font-size:11px; letter-spacing:.22em; text-transform:uppercase; }
+  .manifesto .sign .who b{ display:block; color:var(--bone); font-family:"Instrument Serif", serif; font-weight:400; font-size:22px; letter-spacing:0; text-transform:none; margin-top:4px; }
+
+  /* — gallery / index — */
+  .filters{
+    display:flex; gap:0; align-items:stretch; border-bottom:1px solid var(--line); border-top:1px solid var(--line);
+    background:var(--bg);
+    overflow-x:auto;
+  }
+  .filters button{
+    border:0; background:transparent; color:var(--fg-dim); cursor:none;
+    font-family:"Space Mono", monospace; font-size:11px; letter-spacing:.22em; text-transform:uppercase;
+    padding: 18px 28px; border-right:1px solid var(--line);
+    display:flex; gap:10px; align-items:center; white-space:nowrap;
+    transition: background .25s, color .25s;
+  }
+  .filters button .count{ font-size:10px; color:var(--fg-dim); }
+  .filters button:hover{ color:var(--bone); background:rgba(255,255,255,.02); }
+  .filters button.on{ color:var(--bone); background:var(--bg-2); }
+  .filters button.on::before{ content:""; width:8px; height:8px; background:var(--ox); display:inline-block; }
+  .filters .spacer{ flex:1; border-right:1px solid var(--line); }
+  .filters .view{
+    display:flex; gap:0; border-right:0;
+  }
+  .filters .view button{ border-right:0; border-left:1px solid var(--line); padding: 18px 18px; }
+
+  .grid{
+    display:grid; grid-template-columns: repeat(12, 1fr); gap:0;
+    border-bottom:1px solid var(--line);
+  }
+  .card{
+    position:relative; border-right:1px solid var(--line); border-bottom:1px solid var(--line); padding: 28px var(--pad) 22px;
+    background:var(--bg);
+    overflow:hidden;
+    transition: background .35s;
+  }
+  .card:hover{ background:var(--bg-2); }
+  .card .frame{ aspect-ratio: 4/5; background:#1a1814; position:relative; overflow:hidden; border:1px solid var(--line); }
+  .card .frame img{ width:100%; height:100%; object-fit:cover; transition: transform 1.4s cubic-bezier(.2,.9,.2,1), filter .6s; filter:saturate(.9) contrast(1.02); }
+  .card:hover .frame img{ transform:scale(1.06); filter:saturate(1.05) contrast(1.06); }
+  .card .frame .hover-img{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+    opacity:0; transition: opacity .6s, transform 1.4s cubic-bezier(.2,.9,.2,1);
+  }
+  .card:hover .frame .hover-img{ opacity:1; }
+  .card .frame::after{
+    content:""; position:absolute; left:8px; bottom:8px; width:34px; height:34px; border:1px solid var(--bone); color:var(--bone);
+    background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E8DFD2' stroke-width='1.2'><path d='M4 9V4h5'/><path d='M20 15v5h-5'/><path d='M20 4h-5'/><path d='M20 4v5'/><path d='M4 15v5'/><path d='M4 20h5'/></svg>") center/16px no-repeat;
+    opacity:0; transform: translateY(6px); transition: opacity .35s, transform .35s;
+  }
+  .card:hover .frame::after{ opacity:1; transform:translateY(0); }
+  .card .row-top{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px; }
+  .card .row-top .idx{ font-family:"Space Mono", monospace; font-size:10.5px; letter-spacing:.2em; color:var(--fg-dim); }
+  .card .row-top .yr{ font-family:"Space Mono", monospace; font-size:10.5px; letter-spacing:.2em; color:var(--fg-dim); }
+  .card .row-bot{ display:flex; justify-content:space-between; align-items:end; margin-top:14px; gap:14px; }
+  .card .title{ font-family:"Instrument Serif", serif; font-size:22px; line-height:1.1; letter-spacing:0; color:var(--bone); }
+  .card .title em{ color:var(--ox); }
+  .card .sub{ font-family:"Space Mono", monospace; font-size:10.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--fg-dim); margin-top:6px; }
+  .card .price{ font-family:"Space Mono", monospace; font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--bone); white-space:nowrap; }
+  .card .price.sold{ color:var(--ox); }
+
+  /* sizes / spans */
+  .card.s4{ grid-column: span 4; }
+  .card.s3{ grid-column: span 3; }
+  .card.s6{ grid-column: span 6; }
+  .card.s8{ grid-column: span 8; }
+  .card.s4 .frame{ aspect-ratio:4/5; }
+  .card.s3 .frame{ aspect-ratio:3/4; }
+  .card.s6 .frame{ aspect-ratio:16/11; }
+  .card.s8 .frame{ aspect-ratio:16/11; }
+
+  /* list view */
+  .grid.list{ display:block; }
+  .grid.list .card{ display:grid; grid-template-columns: 80px 1.4fr 1fr 1fr .8fr .6fr; align-items:center; padding: 16px var(--pad); gap:24px; border-right:0; border-bottom:1px solid var(--line); }
+  .grid.list .card .frame{ aspect-ratio: 1/1; width: 64px; height:64px; }
+  .grid.list .card .row-top, .grid.list .card .row-bot{ display:contents; }
+  .grid.list .card .frame::after{ display:none; }
+  .grid.list .card:hover{ background:var(--bg-2); }
+  .grid.list .card .title{ font-size:18px; }
+  .grid.list .card .sub{ margin:0; }
+
+  /* — featured triptych — */
+  .triptych{
+    display:grid; grid-template-columns: 1.1fr .9fr 1fr; gap:0;
+    border-bottom:1px solid var(--line);
+  }
+  .triptych > div{ position:relative; border-right:1px solid var(--line); min-height: 78vh; overflow:hidden; }
+  .triptych > div:last-child{ border-right:0; }
+  .triptych img{ width:100%; height:100%; object-fit:cover; filter:saturate(.95) contrast(1.04); transition: transform 1.4s cubic-bezier(.2,.9,.2,1); }
+  .triptych > div:hover img{ transform:scale(1.04); }
+  .triptych .cap{
+    position:absolute; left:0; right:0; bottom:0; padding: 20px var(--pad);
+    background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.78) 80%);
+    color:var(--bone);
+  }
+  .triptych .cap .t{ font-family:"Instrument Serif", serif; font-size:34px; line-height:1; letter-spacing:0; }
+  .triptych .cap .t em{ color:var(--ox); }
+  .triptych .cap .s{ font-family:"Space Mono", monospace; font-size:10.5px; letter-spacing:.22em; text-transform:uppercase; color:#cfc6b7; margin-top:8px; display:block; }
+  .triptych .num-tag{
+    position:absolute; top:18px; left:var(--pad); font-family:"Space Mono", monospace; font-size:11px; letter-spacing:.22em; color:var(--bone); display:flex; gap:10px; align-items:center;
+  }
+  .triptych .num-tag .sq{ width:8px; height:8px; background:var(--ox); }
+
+  /* — studio block — */
+  .studio{ padding: 80px var(--pad); border-bottom:1px solid var(--line); position:relative; }
+  .studio-grid{ display:grid; grid-template-columns: 1.2fr .9fr; gap: 64px; align-items:start; }
+  .studio h2{ font-family:"Instrument Serif", serif; font-weight:400; font-size: clamp(40px, 5.4vw, 78px); line-height:.95; letter-spacing:-.02em; margin:0 0 28px; color:var(--bone); }
+  .studio h2 em{ color:var(--ox); }
+  .studio .lede{ font-family:"Instrument Serif", serif; font-size:22px; line-height:1.5; max-width:38ch; color:var(--bone); margin-bottom:36px; }
+  .studio .lede em{ color:var(--fg-dim); font-style:italic; }
+
+  .specs{ border-top:1px solid var(--line); }
+  .spec-row{ display:grid; grid-template-columns: 140px 1fr 1fr 110px; border-bottom:1px solid var(--line); padding: 16px 0; align-items:start; gap:18px; }
+  .spec-row .k{ font-family:"Space Mono", monospace; font-size:10.5px; letter-spacing:.22em; text-transform:uppercase; color:var(--fg-dim); }
+  .spec-row .v{ font-family:"Instrument Serif", serif; font-size:18px; color:var(--bone); }
+  .spec-row .v small{ display:block; color:var(--fg-dim); font-family:"Space Mono", monospace; font-size:10.5px; letter-spacing:.18em; text-transform:uppercase; margin-top:4px; }
+  .spec-row .y{ font-family:"Space Mono", monospace; font-size:11px; letter-spacing:.2em; color:var(--bone); text-align:right; }
+
+  .studio aside .frame{ aspect-ratio: 4/5; border:1px solid var(--line); overflow:hidden; }
+  .studio aside .frame img{ width:100%; height:100%; object-fit:cover; }
+  .studio aside .meta{ display:grid; grid-template-columns: 1fr 1fr; gap: 1px; margin-top: 1px; background:var(--line); }
+  .studio aside .meta > div{ background:var(--bg); padding:18px; }
+  .studio aside .meta .k{ font-family:"Space Mono", monospace; font-size:10.5px; letter-spacing:.22em; text-transform:uppercase; color:var(--fg-dim); margin-bottom:6px; }
+  .studio aside .meta .v{ font-family:"Instrument Serif", serif; font-size:22px; color:var(--bone); line-height:1.15; }
+
+  /* — sketchbook strip — */
+  .sketchbook{ border-bottom:1px solid var(--line); overflow:hidden; background:var(--bg-2); position:relative; }
+  .sketchbook .label-line{ display:flex; justify-content:space-between; padding: 18px var(--pad); border-bottom:1px solid var(--line); }
+  .sketchbook .label-line .l{ font-family:"Space Mono", monospace; font-size:10.5px; letter-spacing:.22em; text-transform:uppercase; color:var(--fg-dim); }
+  .sketchbook .label-line .r{ font-family:"Space Mono", monospace; font-size:10.5px; letter-spacing:.22em; text-transform:uppercase; color:var(--bone); }
+  .sk-track{ display:flex; gap:0; padding: 0; }
+  .sk-track .sk{
+    flex: 0 0 auto; width: 26vw; max-width: 360px; aspect-ratio: 3/4; position:relative; border-right:1px solid var(--line); background:#fefcf7; overflow:hidden;
+  }
+  .sk-track .sk img{ width:100%; height:100%; object-fit:contain; padding:12px; filter:contrast(1.02); }
+  .sk-track .sk .cap{ position:absolute; left:0; bottom:0; right:0; padding: 10px 12px; font-family:"Space Mono", monospace; font-size:10px; letter-spacing:.2em; color:#5b524a; text-transform:uppercase; display:flex; justify-content:space-between; }
+
+  /* — contact / footer — */
+  .contact{ padding: 100px var(--pad) 80px; border-bottom:1px solid var(--line); position:relative; }
+  .contact .display{ font-size: clamp(80px, 12vw, 220px); }
+  .contact .lede{ max-width: 52ch; font-family:"Instrument Serif", serif; font-size:22px; line-height:1.5; color:var(--bone); margin: 40px 0 50px; }
+  .contact-grid{ display:grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap:1px; background:var(--line); border-top:1px solid var(--line); }
+  .contact-grid > div{ background:var(--bg); padding: 26px var(--pad) 26px 0; }
+  .contact-grid .k{ font-family:"Space Mono", monospace; font-size:10.5px; letter-spacing:.22em; text-transform:uppercase; color:var(--fg-dim); margin-bottom:8px; }
+  .contact-grid .v{ font-family:"Instrument Serif", serif; font-size:22px; color:var(--bone); line-height:1.2; }
+  .contact-grid .v a{ border-bottom:1px solid var(--line-2); }
+  .contact-grid .v a:hover{ border-color:var(--ox); color:var(--ox); }
+
+  footer{ padding: 30px var(--pad); display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; color:var(--fg-dim); }
+  footer .col b{ display:block; color:var(--bone); font-family:"Instrument Serif", serif; font-weight:400; font-size:20px; letter-spacing:0; margin-bottom:8px; }
+  footer .col a{ display:block; padding: 4px 0; }
+  footer .col a:hover{ color:var(--bone); }
+  .footer-bot{ display:flex; justify-content:space-between; padding: 24px var(--pad); border-top:1px solid var(--line); color:var(--fg-dim); font-family:"Space Mono", monospace; font-size:10.5px; letter-spacing:.22em; text-transform:uppercase; }
+
+  /* — work overlay (modal) — */
+  .overlay{
+    position:fixed; inset:0; background:rgba(8,7,6,.92); backdrop-filter: blur(6px); z-index: 500;
+    opacity:0; pointer-events:none; transition: opacity .3s;
+  }
+  .overlay.on{ opacity:1; pointer-events:auto; }
+  .overlay .ov-inner{
+    position:absolute; inset:54px var(--pad) 0; display:grid; grid-template-columns: 1.3fr 1fr; gap:0;
+    border:1px solid var(--line); background:var(--bg);
+    transform: translateY(40px); transition: transform .5s cubic-bezier(.2,.9,.2,1);
+    overflow:hidden;
+  }
+  .overlay.on .ov-inner{ transform:translateY(0); }
+  .overlay .ov-img{ position:relative; background:#0a0908; }
+  .overlay .ov-img img{ width:100%; height:100%; object-fit:contain; padding:24px; }
+  .overlay .ov-side{ padding: 28px 28px 28px; border-left:1px solid var(--line); display:flex; flex-direction:column; gap:18px; overflow-y:auto; }
+  .overlay .ov-side .num{ font-family:"Space Mono", monospace; font-size:11px; letter-spacing:.22em; color:var(--fg-dim); text-transform:uppercase; }
+  .overlay .ov-side h3{ font-family:"Instrument Serif", serif; font-size: 56px; font-weight:400; line-height:1; letter-spacing:-.01em; margin: 0; color:var(--bone); }
+  .overlay .ov-side h3 em{ color:var(--ox); }
+  .overlay .ov-side .desc{ font-family:"Instrument Serif", serif; font-size:19px; line-height:1.5; color:#cabfaf; }
+  .overlay .ov-side table{ width:100%; border-collapse:collapse; }
+  .overlay .ov-side table td{ padding: 12px 0; border-bottom:1px solid var(--line); font-family:"Space Mono", monospace; font-size:11px; letter-spacing:.2em; text-transform:uppercase; }
+  .overlay .ov-side table td:first-child{ color:var(--fg-dim); }
+  .overlay .ov-side table td:last-child{ color:var(--bone); text-align:right; }
+  .overlay .ov-controls{ display:flex; gap:0; margin-top:auto; border-top:1px solid var(--line); }
+  .overlay .ov-controls button{ flex:1; border:0; background:transparent; color:var(--bone); padding: 18px; cursor:none; font-family:"Space Mono", monospace; font-size:11px; letter-spacing:.22em; text-transform:uppercase; border-right:1px solid var(--line); }
+  .overlay .ov-controls button:last-child{ border-right:0; }
+  .overlay .ov-controls button:hover{ background:var(--bg-2); }
+  .overlay .ov-controls button.primary{ background:var(--ox); color:var(--bone); }
+  .overlay .ov-controls button.primary:hover{ background:var(--bone); color:var(--bg); }
+  .overlay .ov-close{
+    position:absolute; right:0; top:0; width:54px; height:54px; border-left:1px solid var(--line); border-bottom:1px solid var(--line);
+    display:grid; place-items:center; cursor:none; color:var(--bone); z-index:2; background:var(--bg);
+  }
+  .overlay .ov-close::before,.overlay .ov-close::after{ content:""; position:absolute; width:18px; height:1px; background:var(--bone); transition:background .25s; }
+  .overlay .ov-close::before{ transform:rotate(45deg); }
+  .overlay .ov-close::after{ transform:rotate(-45deg); }
+  .overlay .ov-close:hover{ background:var(--ox); }
+
+  /* — fade-in stagger — */
+  .reveal{ opacity:0; transform: translateY(28px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.9,.2,1); }
+  .reveal.in{ opacity:1; transform: translateY(0); }
+
+  /* — responsive — */
+  @media (max-width: 1100px){
+    .hero-grid{ grid-template-columns: 1fr; }
+    .hero-right{ min-height: 50vh; border-top:1px solid var(--line); }
+    .hero-left{ border-right:0; }
+    .manifesto-grid{ grid-template-columns: 1fr; gap: 40px; }
+    .studio-grid{ grid-template-columns: 1fr; gap: 40px; }
+    .triptych{ grid-template-columns: 1fr; }
+    .triptych > div{ border-right:0; border-bottom:1px solid var(--line); min-height: 60vh; }
+    .sec-head{ grid-template-columns: 1fr; gap:8px; }
+    .sec-head .meta{ text-align:left; }
+    .contact-grid{ grid-template-columns: 1fr 1fr; }
+    .card.s4, .card.s3, .card.s6, .card.s8{ grid-column: span 6; }
+    .grid.list .card{ grid-template-columns: 64px 1.4fr 1fr; }
+    .grid.list .card .sub-3, .grid.list .card .sub-4{ display:none; }
+    .overlay .ov-inner{ grid-template-columns:1fr; inset: 54px 16px 16px; }
+    .overlay .ov-img{ min-height: 50vh; }
+  }
+  @media (max-width: 640px){
+    body{ cursor:auto; }
+    .cursor-dot,.cursor-ring,.cursor-label{ display:none; }
+    .card.s4, .card.s3, .card.s6, .card.s8{ grid-column: span 12; }
+    nav.center{ display:none; }
+    .strip{ grid-template-columns: repeat(2, 1fr); }
+    .strip > div:nth-child(n+3){ display:none; }
+    .contact-grid{ grid-template-columns: 1fr; }
+  }
+
+  /* — Atelier mark (logo svg-ish using image) — */
+  .mark-big{
+    position:absolute; right:var(--pad); bottom:24px; width:90px; height:90px; opacity:.85;
+  }
+  .mark-big img{ width:100%; height:100%; object-fit:contain; }
+</style>
+</head>
+<body>
+
+<!-- custom cursor -->
+<div class="cursor-ring"></div>
+<div class="cursor-dot"></div>
+<div class="cursor-label">View</div>
+
+<!-- top bar -->
+<header class="topbar">
+  <div class="inner">
+    <a href="#" class="brand" data-cursor>
+      <img src="assets/logo.png" alt="" />
+      <span class="name">Atelier <em>Shahood</em></span>
+    </a>
+    <nav class="center mono upper">
+      <a href="#works" data-cursor class="active">Works</a>
+      <a href="#manifesto" data-cursor>Manifesto</a>
+      <a href="#studio" data-cursor>Studio</a>
+      <a href="#index" data-cursor>Index</a>
+      <a href="#contact" data-cursor>Contact</a>
+    </nav>
+    <div class="right">
+      <span class="mono micro"><span class="dot"></span>Open studio · Sat</span>
+      <a href="#contact" class="pill" data-cursor>Enquire</a>
+    </div>
+  </div>
+</header>
+
+<!-- meta strip -->
+<div class="strip">
+  <div><span>Atelier</span> · <span class="val">Shahood</span></div>
+  <div><span>Lat</span> · <span class="val">52.0907° N</span></div>
+  <div><span>Long</span> · <span class="val">5.1214° E</span></div>
+  <div><span>Utrecht</span> · <span class="val" id="clock">— — :— —</span></div>
+  <div><span>Issue</span> · <span class="val">№ 04 / Vol. ii</span></div>
+  <div><span>Index</span> · <span class="val" id="idx-count">— works</span></div>
+</div>
+
+<main>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-grid">
+    <div class="hero-left">
+      <div class="hero-tag">
+        <span class="mono micro">Mmxxvi · Living archive</span>
+        <span class="line"></span>
+        <span class="mono micro">№ 001 — 042</span>
+      </div>
+
+      <h1 class="display reveal" id="display-1">
+        Between<br>
+        <span class="it">waking</span> &amp;<br>
+        <span class="underline">dreaming</span><span class="small">,</span>
+      </h1>
+
+      <p class="hero-blurb reveal" style="transition-delay:.2s">
+        <em>Atelier Shahood</em> is the studio of <b style="color:var(--bone); font-family:'Instrument Serif',serif; font-weight:400; font-style:normal;">Farima Soltani</b> — an Iranian painter, sculptor &amp; ceramicist working from the Netherlands. A living catalogue of paintings, vessels, &amp; figures born in the half-lit space where intuition speaks first.
+      </p>
+
+      <div class="hero-actions reveal" style="transition-delay:.35s">
+        <a href="#works" class="btn ox" data-cursor>
+          Enter the gallery <span class="arrow"></span>
+        </a>
+        <a href="#manifesto" class="btn" data-cursor>
+          Read manifesto <span class="arrow"></span>
+        </a>
+      </div>
+
+      <div class="hero-foot">
+        <span class="scrolly mono micro"><span class="bar"></span> Scroll · Listen</span>
+        <span class="mono micro">© 2026 Atelier Shahood / All works the artist</span>
+      </div>
+
+      <div class="mark-big"><img src="assets/logo.png" alt="" /></div>
+    </div>
+
+    <div class="hero-right">
+      <div class="corner"><span class="sq"></span><span>Featured · Live</span><span>№ 014</span></div>
+      <div class="stack" id="hero-stack">
+        <img class="on" src="assets/paint-large-figure.jpg" alt="" />
+        <img src="assets/paint-redroom.jpg" alt="" />
+        <img src="assets/painting-original.jpg" alt="" />
+        <img src="assets/sculpture-candle-01.jpg" alt="" />
+        <img src="assets/ceramic-vase-figure-01.jpg" alt="" />
+      </div>
+      <div class="overlay"></div>
+      <div class="caption">
+        <div>
+          <div class="micro" style="color:#cfc6b7; margin-bottom:6px;">Now showing</div>
+          <div class="title" id="hero-title"><em>Ascension</em>, oil on linen — 2025</div>
+        </div>
+        <div class="meta">
+          <div>180 × 120 cm</div>
+          <div>Atelier Shahood, NL</div>
+          <div style="color:var(--ox)">Available · enquire</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- marquee -->
+<div class="marquee" aria-hidden="true">
+  <div class="track">
+    <span>Paintings <span class="sq"></span> Sculpture <span class="it">/ in clay /</span> Ceramics <span class="sq"></span> Sketchbook <span class="it">/ studies /</span> Commissions <span class="sq"></span></span>
+    <span>Paintings <span class="sq"></span> Sculpture <span class="it">/ in clay /</span> Ceramics <span class="sq"></span> Sketchbook <span class="it">/ studies /</span> Commissions <span class="sq"></span></span>
+  </div>
+</div>
+
+<!-- MANIFESTO -->
+<section class="manifesto" id="manifesto">
+  <div class="sec-head" style="border-bottom:0; padding-bottom:0;">
+    <div class="label">§ 01 — Manifesto</div>
+    <div class="title">A language that whispers <em>before</em> it reveals.</div>
+    <div class="meta">Statement<br><span class="num-big">01</span></div>
+  </div>
+
+  <div class="manifesto-grid" style="margin-top:60px;">
+    <div class="side">
+      <div class="img">
+        <img src="assets/paint-mockup-bedroom.jpg" alt="" />
+        <div class="tag">Studio · 2026</div>
+      </div>
+    </div>
+    <div>
+      <p>I am Farima — an Iranian artist living in the Netherlands, walking a path shaped by light, shadow, and the quiet pull of intuition. For me, creation is a kind of freedom — a crossing into a world that whispers before it reveals itself.</p>
+      <p>Ideas appear to me like reflections trembling on the surface of water — formless, fluid, and full of hints waiting to be followed. Whenever I move toward them, the ordinary world softens; its sounds fade, and I enter a space that feels more like intuition than thought.</p>
+      <p class="quote">In this half-lit realm, I am not merely a creator. I listen, I sense, and I become part of the language through which my artworks take shape.</p>
+      <p>Atelier Shahood is the home of these moments — moments born between waking and dreaming, between clarity and mystery.</p>
+
+      <div class="sign">
+        <!-- Signature scribble -->
+        <svg viewBox="0 0 220 60" fill="none" stroke="#E8DFD2" stroke-width="1.4" stroke-linecap="round">
+          <path d="M5 38 C 18 14, 30 14, 32 36 C 33 50, 40 50, 46 32 C 50 20, 56 22, 58 36 C 60 50, 70 50, 78 30 L 88 12 L 96 42 L 104 16 L 112 40 C 116 50, 124 48, 132 30 C 140 14, 152 14, 156 32 C 160 48, 174 48, 184 28 C 190 16, 204 18, 214 28" />
+          <path d="M68 52 C 110 52, 150 52, 190 52" opacity=".4" />
+        </svg>
+        <div class="who">Signed<b>Farima Soltani</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INDEX section header -->
+<section id="works">
+  <div class="sec-head">
+    <div class="label">§ 02 — The Index</div>
+    <div class="title">Forty-two works, <em>one</em> language.</div>
+    <div class="meta">Catalogue<br><span class="num-big">02</span></div>
+  </div>
+
+  <div class="filters" id="filters">
+    <button data-f="all" class="on" data-cursor>All <span class="count">·42</span></button>
+    <button data-f="painting" data-cursor>Paintings <span class="count">·14</span></button>
+    <button data-f="sculpture" data-cursor>Sculpture <span class="count">·07</span></button>
+    <button data-f="ceramic" data-cursor>Ceramics <span class="count">·08</span></button>
+    <button data-f="sketch" data-cursor>Sketchbook <span class="count">·13</span></button>
+    <div class="spacer"></div>
+    <div class="view">
+      <button id="view-grid" class="on" data-cursor>▢▢ Grid</button>
+      <button id="view-list" data-cursor>≡ List</button>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</section>
+
+<!-- TRIPTYCH -->
+<section>
+  <div class="sec-head">
+    <div class="label">§ 03 — Currents</div>
+    <div class="title">Three <em>tides</em> running through the work.</div>
+    <div class="meta">Featured<br><span class="num-big">03</span></div>
+  </div>
+  <div class="triptych">
+    <div data-cursor data-label="Open" data-open="paint-large-figure">
+      <img src="assets/paint-large-figure.jpg" alt="" />
+      <div class="num-tag"><span class="sq"></span>i · Water</div>
+      <div class="cap"><div class="t">The <em>Embrace</em></div><span class="s">Oil on linen · 180 × 120 cm · 2025</span></div>
+    </div>
+    <div data-cursor data-label="Open" data-open="sculpture-candle-01">
+      <img src="assets/sculpture-candle-01.jpg" alt="" />
+      <div class="num-tag"><span class="sq"></span>ii · Fire</div>
+      <div class="cap"><div class="t">Candle <em>Bearer</em></div><span class="s">Glazed stoneware · 22 × 14 cm · 2025</span></div>
+    </div>
+    <div data-cursor data-label="Open" data-open="paint-redroom">
+      <img src="assets/paint-redroom.jpg" alt="" />
+      <div class="num-tag"><span class="sq"></span>iii · Earth</div>
+      <div class="cap"><div class="t"><em>Rust</em> Hymn</div><span class="s">Oil on canvas · 100 × 100 cm · 2024</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- SKETCHBOOK strip -->
+<section class="sketchbook">
+  <div class="label-line">
+    <div class="l">§ 04 — Sketchbook · daily studies</div>
+    <div class="r">drag · or scroll →</div>
+  </div>
+  <div class="sk-track" id="sk-track">
+    <!-- generated -->
+  </div>
+</section>
+
+<!-- STUDIO -->
+<section class="studio" id="studio">
+  <div class="sec-head" style="border-bottom:0; padding: 0 0 28px 0;">
+    <div class="label">§ 05 — The Studio</div>
+    <div class="title">Where the <em>half-lit</em> takes form.</div>
+    <div class="meta">About<br><span class="num-big">05</span></div>
+  </div>
+
+  <div class="studio-grid">
+    <div>
+      <h2>An archive of <em>intuitions</em>, kept in oil &amp; clay.</h2>
+      <p class="lede">Atelier Shahood works in painting, sculpture and ceramics — small private studio practice based in Utrecht, with works held in private collections across Iran, the Netherlands, Germany &amp; the UK. <em>Commissions open by enquiry.</em></p>
+
+      <div class="specs">
+        <div class="spec-row"><span class="k">Origin</span><span class="v">Tehran → Utrecht<small>Iranian, b. 1991</small></span><span class="v">Persian, English, Dutch<small>Working languages</small></span><span class="y">since '13</span></div>
+        <div class="spec-row"><span class="k">Media</span><span class="v">Oil on linen<small>Primary surface</small></span><span class="v">Stoneware, paperclay<small>Hand-built · raku · slip-cast</small></span><span class="y">04 / 04</span></div>
+        <div class="spec-row"><span class="k">Themes</span><span class="v">Intuition, threshold, body<small>The seen &amp; the sensed</small></span><span class="v">Persian miniature → contemporary<small>Lineage</small></span><span class="y">ongoing</span></div>
+        <div class="spec-row"><span class="k">Exhibition</span><span class="v">SHOWN — Utrecht Open '25<small>Group · April</small></span><span class="v">SHOWN — Atelier KU '24<small>Solo · October</small></span><span class="y">'24 / '25</span></div>
+        <div class="spec-row"><span class="k">Studio</span><span class="v">By appointment<small>Saturdays · Utrecht NL</small></span><span class="v">hello@ateliershahood.nl<small>For studio visits</small></span><span class="y">open</span></div>
+      </div>
+    </div>
+
+    <aside>
+      <div class="frame">
+        <img src="assets/paint-redroom.jpg" alt="" />
+      </div>
+      <div class="meta">
+        <div><div class="k">In progress</div><div class="v">3 paintings,<br>2 vessels</div></div>
+        <div><div class="k">Last fired</div><div class="v">11.05.26<br>cone 6 ox.</div></div>
+        <div><div class="k">Sold ‘25</div><div class="v">18 / 28</div></div>
+        <div><div class="k">Available</div><div class="v">10 works</div></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- INDEX TABLE (full listing) -->
+<section id="index">
+  <div class="sec-head">
+    <div class="label">§ 06 — Catalogue raisonné</div>
+    <div class="title">The <em>full</em> index, by year.</div>
+    <div class="meta">Listing<br><span class="num-big">06</span></div>
+  </div>
+
+  <div class="grid list" id="grid-list"></div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div style="display:grid; grid-template-columns: 1fr auto; gap:40px; align-items:end;">
+    <h2 class="display"><span class="it">Step</span> into the<br><span class="underline" style="position:relative;">half-lit</span> realm.</h2>
+    <div class="mono micro" style="text-align:right;">§ 07 — Contact<br><br>Studio open<br>By appointment</div>
+  </div>
+
+  <p class="lede">Write for available works, commissions, studio visits, or to be added to the quiet announce list. I read every message myself, usually within three days.</p>
+
+  <div class="contact-grid">
+    <div>
+      <div class="k">Email</div>
+      <div class="v"><a href="mailto:hello@ateliershahood.nl" data-cursor>hello@ateliershahood.nl</a></div>
+    </div>
+    <div>
+      <div class="k">Studio</div>
+      <div class="v">Utrecht — NL<br>By appointment</div>
+    </div>
+    <div>
+      <div class="k">Instagram</div>
+      <div class="v"><a href="#" data-cursor>@atelier.shahood</a></div>
+    </div>
+    <div>
+      <div class="k">Newsletter</div>
+      <div class="v"><a href="#" data-cursor>Join the quiet list →</a></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="col">
+    <b>Atelier Shahood</b>
+    <span class="mono micro">A studio of Farima Soltani · est. 2013</span>
+    <span class="mono micro" style="display:block; margin-top:10px;">© MMXXVI — all works the artist.</span>
+  </div>
+  <div class="col">
+    <b>Index</b>
+    <a href="#works" data-cursor>Works</a>
+    <a href="#manifesto" data-cursor>Manifesto</a>
+    <a href="#studio" data-cursor>Studio</a>
+    <a href="#contact" data-cursor>Contact</a>
+  </div>
+  <div class="col">
+    <b>Elsewhere</b>
+    <a href="#" data-cursor>Instagram ↗</a>
+    <a href="#" data-cursor>Saatchi ↗</a>
+    <a href="#" data-cursor>Press kit ↗</a>
+  </div>
+</footer>
+<div class="footer-bot">
+  <span>Built by hand, in Utrecht.</span>
+  <span>Listening, sensing, becoming.</span>
+</div>
+
+</main>
+
+<!-- WORK OVERLAY -->
+<div class="overlay" id="overlay">
+  <div class="ov-inner">
+    <div class="ov-img"><img id="ov-image" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" alt="" /></div>
+    <div class="ov-side">
+      <div class="num" id="ov-num">№ 014 / 042 · Painting</div>
+      <h3 id="ov-title">Title</h3>
+      <p class="desc" id="ov-desc">—</p>
+      <table>
+        <tbody id="ov-table">
+        </tbody>
+      </table>
+      <div class="ov-controls">
+        <button id="ov-prev" data-cursor>← Prev</button>
+        <button id="ov-next" data-cursor>Next →</button>
+        <button class="primary" data-cursor>Enquire</button>
+      </div>
+    </div>
+    <a class="ov-close" id="ov-close" data-cursor></a>
+  </div>
+</div>
+
+<script>
+/* — — — — — — — — — — — — — — — — — — — — — — — — — — */
+/* WORKS DATA                                          */
+/* — — — — — — — — — — — — — — — — — — — — — — — — — — */
+const WORKS = [
+  // category: painting | sculpture | ceramic | sketch
+  // span sizes used in grid: 3, 4, 6, 8
+  { id:"ascension",      cat:"painting",  span:6, title:"<em>Ascension</em>", sub:"Oil on linen", year:"2025", size:"180 × 120 cm", price:"Available",     img:"assets/paint-large-figure.jpg",     alt:"assets/painting-original.jpg",       desc:"Two figures rising from a dark field of water; a hum of dove, fish, and willow. The largest piece in the studio — the one that arrived in a single uninterrupted week, before language could catch it." },
+  { id:"rusthymn",       cat:"painting",  span:3, title:"Rust <em>Hymn</em>",         sub:"Oil on canvas",   year:"2024", size:"100 × 100 cm", price:"Sold",   sold:true, img:"assets/paint-redroom.jpg",          alt:"assets/painting-original-02.jpg",    desc:"A horse-shaped breath through copper and dusk. Painted on the easel in three sittings — kept on red for the whole year that followed." },
+  { id:"embrace",        cat:"painting",  span:3, title:"The <em>Embrace</em>",       sub:"Oil on linen",    year:"2025", size:"160 × 110 cm", price:"€ 6,400",            img:"assets/paint-embrace-large.jpg",    alt:"assets/paint-mockup-bedroom.jpg",    desc:"Two bodies and a third — the smaller figure carried inside the wave. Painted entirely in the studio of north light." },
+  { id:"livingroom",     cat:"painting",  span:4, title:"Atelier <em>I</em>",         sub:"Oil on linen",    year:"2024", size:"110 × 100 cm", price:"In collection",      img:"assets/paint-mockup-livingroom.jpg",alt:"assets/painting-original-02.jpg",    desc:"The smaller of two horse-and-rider studies. Now in a private collection, NL." },
+  { id:"figurecolor",    cat:"painting",  span:4, title:"<em>Rabbit</em>-headed",     sub:"Mixed media",     year:"2023", size:"80 × 60 cm",   price:"€ 2,800",             img:"assets/paint-figure-color.jpg",     alt:"assets/paint-rust-tones.jpg",         desc:"Ink, gouache, oil. The rabbit ears arrived in a dream and refused to leave the canvas." },
+  { id:"purplefigure",   cat:"painting",  span:4, title:"<em>Violet</em> sitter",     sub:"Pastel & oil",    year:"2023", size:"60 × 80 cm",   price:"€ 1,900",             img:"assets/paint-purple-figure.jpg",    alt:"assets/sketch-portrait-grey.jpg",     desc:"A short study, sat down in green. Charcoal under fast pastel — a record of stillness." },
+  { id:"bluefigure",     cat:"painting",  span:3, title:"Halftone <em>nude</em>",     sub:"Mixed digital",   year:"2024", size:"Edition / 8",  price:"€ 380",               img:"assets/paint-blue-figure.jpg",      alt:"assets/sketch-nude-blue.jpg",         desc:"A halftone wash, printed on archival paper. One of eight." },
+  { id:"bluefigure2",    cat:"painting",  span:3, title:"Halftone <em>II</em>",       sub:"Mixed digital",   year:"2024", size:"Edition / 8",  price:"€ 380",               img:"assets/paint-blue-figure-02.jpg",   alt:"assets/sketch-nude-blue.jpg",         desc:"Variant of the halftone wash — printed on cotton rag." },
+  { id:"rusttones",      cat:"painting",  span:3, title:"<em>Rust</em>-tone study",   sub:"Acrylic / paper", year:"2022", size:"40 × 50 cm",   price:"€ 1,100",             img:"assets/paint-rust-tones.jpg",       alt:"assets/paint-figure-color.jpg",       desc:"A folded fabric in rust and pearl — the smallest in the rust-hymn cycle." },
+  { id:"original2",      cat:"painting",  span:3, title:"<em>Twin</em> faces",        sub:"Mixed media",     year:"2023", size:"50 × 50 cm",   price:"€ 1,400",             img:"assets/painting-original-02.jpg",   alt:"assets/sketch-twin-faces.jpg",        desc:"Two faces, one breath. Found in the same morning, on different paper." },
+  { id:"original1",      cat:"painting",  span:3, title:"Persian <em>echo</em>",      sub:"Oil on board",    year:"2023", size:"50 × 50 cm",   price:"In collection",      img:"assets/painting-original.jpg",      alt:"assets/painting-original-02.jpg",     desc:"A direct nod to Persian miniature. Held in a private collection, Tehran." },
+
+  { id:"candle1",        cat:"sculpture", span:3, title:"Candle <em>bearer</em> I",   sub:"Glazed stoneware", year:"2025", size:"22 × 14 × 14 cm", price:"€ 540",            img:"assets/sculpture-candle-01.jpg",    alt:"assets/sculpture-candle-02.jpg",      desc:"A reclining figure carrying a small dish of fire — designed to outlive a hundred candles." },
+  { id:"candle2",        cat:"sculpture", span:3, title:"Candle <em>bearer</em> II",  sub:"Glazed stoneware", year:"2025", size:"22 × 14 × 14 cm", price:"€ 540",            img:"assets/sculpture-candle-02.jpg",    alt:"assets/sculpture-candle-03.jpg",      desc:"Sister piece, same form, different glaze. Sold in pairs by request." },
+  { id:"candle3",        cat:"sculpture", span:3, title:"Candle <em>bearer</em> III", sub:"Glazed stoneware", year:"2025", size:"22 × 14 × 14 cm", price:"Sold", sold:true, img:"assets/sculpture-candle-03.jpg",    alt:"assets/sculpture-candle-01.jpg",      desc:"The first of the series — the one that taught me the rest." },
+  { id:"couple",         cat:"sculpture", span:3, title:"<em>Two</em>",               sub:"Stoneware, unfired", year:"2025", size:"24 × 18 cm", price:"In studio",                       img:"assets/sculpture-couple-01.jpg",    alt:"assets/sculpture-clay-raw.jpg",       desc:"Greenware — waiting for first fire. The figures hold the table at an impossible angle." },
+  { id:"clayraw",        cat:"sculpture", span:6, title:"<em>Threshold</em> couple",  sub:"Stoneware, unfired", year:"2025", size:"24 × 18 cm", price:"In studio",                       img:"assets/sculpture-clay-raw.jpg",     alt:"assets/sculpture-couple-01.jpg",      desc:"Two reclining figures and a vessel — the moment before the kiln, when intention is still wet." },
+  { id:"masks",          cat:"sculpture", span:6, title:"<em>Three</em> masks",       sub:"Paperclay, slip",  year:"2024", size:"variable",       price:"€ 380 each",                       img:"assets/sculpture-masks.jpg",        alt:"assets/mask-painted.jpg",             desc:"Pressed from the studio floor, the mask still holds the texture of the room." },
+  { id:"headpainted",    cat:"sculpture", span:3, title:"<em>Head</em>, painted",     sub:"Earthenware, oil", year:"2024", size:"20 × 16 × 16 cm", price:"€ 720",                            img:"assets/sculpture-head-painted.jpg", alt:"assets/sculpture-masks.jpg",          desc:"Hand-built head with painted glaze — the only piece I painted twice, once in glaze, once in oil." },
+
+  { id:"vasefigure1",    cat:"ceramic",   span:3, title:"<em>Body</em>-vase I",       sub:"Stoneware, oil", year:"2024", size:"28 × 18 cm",     price:"€ 480",                           img:"assets/ceramic-vase-figure-01.jpg", alt:"assets/ceramic-vase-figure-02.jpg",   desc:"A vessel carrying the body of itself — the back of the same figure as the front." },
+  { id:"vasefigure2",    cat:"ceramic",   span:3, title:"<em>Body</em>-vase II",      sub:"Stoneware, oil", year:"2024", size:"28 × 18 cm",     price:"€ 480",                           img:"assets/ceramic-vase-figure-02.jpg", alt:"assets/ceramic-vase-figure-01.jpg",   desc:"The same vase, photographed from the front. The figure climbs the neck." },
+  { id:"vaseblue",       cat:"ceramic",   span:3, title:"<em>Blue</em> bowl",         sub:"Earthenware, glaze", year:"2024", size:"16 × 14 cm", price:"€ 220",                           img:"assets/ceramic-vase-blue.jpg",      alt:"assets/ceramic-vase-painted.jpg",     desc:"Cobalt &amp; moss on a pinched body. A bowl that wants to be looked into, not eaten from." },
+  { id:"vasepainted",    cat:"ceramic",   span:3, title:"<em>Pilgrim</em> jug",       sub:"Earthenware, glaze", year:"2024", size:"24 × 16 cm", price:"€ 320",                           img:"assets/ceramic-vase-painted.jpg",   alt:"assets/ceramic-vase-blue.jpg",        desc:"A small jug for water and prayer. Painted with the leftover slips from the mask cycle." },
+  { id:"ceramic01",      cat:"ceramic",   span:3, title:"<em>Vessel</em> 04",         sub:"Paperclay",      year:"2024", size:"18 × 16 cm",      price:"€ 180",                           img:"assets/ceramic-01.jpg",             alt:"assets/ceramic-vase-painted.jpg",     desc:"A small paperclay cup with a soft rim. Glazed glass-clear." },
+  { id:"relief",         cat:"ceramic",   span:3, title:"<em>Relief</em>, sleeper",   sub:"Paperclay",      year:"2024", size:"22 × 20 cm",      price:"€ 240",                           img:"assets/ceramic-relief.jpg",         alt:"assets/sculpture-masks.jpg",          desc:"A bas-relief of a sleeping figure — pressed into the surface like a memory pressed into paper." },
+  { id:"lamp",           cat:"ceramic",   span:3, title:"<em>Lantern</em> base",      sub:"Glazed earthenware, fabric shade", year:"2024", size:"42 cm tall", price:"€ 620",          img:"assets/ceramic-lamp.jpg",           alt:"assets/ceramic-vase-painted.jpg",     desc:"Hand-built lamp body in painted glaze, with a linen shade — for low evenings." },
+  { id:"maskpaint",      cat:"ceramic",   span:3, title:"<em>Mask</em>, in studio",   sub:"Earthenware, underglaze", year:"2024", size:"24 × 22 cm", price:"In studio",                  img:"assets/mask-painted.jpg",           alt:"assets/sculpture-masks.jpg",          desc:"A study mask, in early-stage paint — kept on the bench as a colour reference." },
+
+  { id:"sketch-wings",   cat:"sketch",    span:3, title:"<em>Winged</em> figure",     sub:"Graphite on paper", year:"2024", size:"A4",          price:"Sketchbook",                       img:"assets/sketch-figure-wings.jpg",    alt:"assets/sketch-figure-balance.jpg",    desc:"From the daily sketchbook. The figure leans into a wind I never drew." },
+  { id:"sketch-balance", cat:"sketch",    span:3, title:"<em>Balance</em>",           sub:"Graphite on paper", year:"2024", size:"A4",          price:"Sketchbook",                       img:"assets/sketch-figure-balance.jpg",  alt:"assets/sketch-figure-wings.jpg",      desc:"A figure on a single point, holding the small weight of itself." },
+  { id:"sketch-bird",    cat:"sketch",    span:3, title:"Corvid <em>study</em>",      sub:"Graphite",         year:"2024", size:"A5",           price:"Sketchbook",                       img:"assets/sketch-bird.jpg",            alt:"assets/sketch-mountain.jpg",          desc:"A bird, half-faceted, on its small rock — perched between the geometries of the day." },
+  { id:"sketch-grey",    cat:"sketch",    span:3, title:"<em>Grey</em> portrait",     sub:"Digital ink",      year:"2025", size:"A4",           price:"Edition / 5 · € 220",              img:"assets/sketch-portrait-grey.jpg",   alt:"assets/sketch-portrait-soft.jpg",     desc:"A face caught between two lines of hair — a slow drawing across three afternoons." },
+  { id:"sketch-red",     cat:"sketch",    span:3, title:"<em>Veil</em>, red",         sub:"Digital wash",     year:"2025", size:"A5",           price:"Edition / 5 · € 220",              img:"assets/sketch-woman-red.jpg",       alt:"assets/sketch-portrait-soft.jpg",     desc:"From a series on covering — a small ember on the head, the throat open." },
+  { id:"sketch-soft",    cat:"sketch",    span:3, title:"Soft <em>portrait</em>",     sub:"Pencil",           year:"2024", size:"A5",           price:"Sketchbook",                       img:"assets/sketch-portrait-soft.jpg",   alt:"assets/sketch-portrait-grey.jpg",     desc:"A face leaning into its own shadow. The pencil never lifted." },
+  { id:"sketch-nude",    cat:"sketch",    span:3, title:"<em>Blue</em> nude",         sub:"Mixed digital",    year:"2024", size:"A4",           price:"Edition / 8 · € 380",              img:"assets/sketch-nude-blue.jpg",       alt:"assets/paint-blue-figure.jpg",        desc:"A blue figure with the splash kept. The first piece I let stay wet." },
+  { id:"sketch-twin",    cat:"sketch",    span:3, title:"<em>Twin</em> studies",      sub:"Charcoal on tile", year:"2024", size:"15 × 15 cm ea.", price:"€ 180 each",                     img:"assets/sketch-twin-faces.jpg",      alt:"assets/painting-original-02.jpg",     desc:"Two tile-sized charcoal studies — the second half of an unfinished diptych." },
+  { id:"sketch-cosmic",  cat:"sketch",    span:3, title:"<em>Cosmic</em> web",        sub:"Digital",          year:"2025", size:"A4",           price:"Edition / 12 · € 180",             img:"assets/sketch-cosmic-web.jpg",      alt:"assets/sketch-mountain.jpg",          desc:"A figure climbing the web — drawn on a night flight back from Tehran." },
+  { id:"sketch-mountain",cat:"sketch",    span:3, title:"<em>Castle</em>, distant",   sub:"Digital",          year:"2024", size:"A4",           price:"Edition / 12 · € 180",             img:"assets/sketch-mountain.jpg",        alt:"assets/sketch-cosmic-web.jpg",          desc:"A self-portrait in a country I had never seen — drawn in early spring, before I went." },
+  { id:"paintingsleaning", cat:"sketch",  span:3, title:"<em>Atelier</em> wall",      sub:"Studio archive",   year:"2025", size:"—",            price:"In studio",                        img:"assets/paintings-leaning.jpg",      alt:"assets/painting-original.jpg",        desc:"Two paintings leaning into each other while they dry — a Tuesday." },
+];
+
+/* render index count */
+document.getElementById('idx-count').textContent = WORKS.length + " works";
+
+/* category counts */
+(function(){
+  const counts = WORKS.reduce((m,w)=>{ m[w.cat]=(m[w.cat]||0)+1; return m; }, {});
+  const labelMap = {painting:'Paintings', sculpture:'Sculpture', ceramic:'Ceramics', sketch:'Sketchbook'};
+  document.querySelectorAll('#filters button[data-f]').forEach(btn=>{
+    const f = btn.dataset.f;
+    const c = f==='all' ? WORKS.length : (counts[f]||0);
+    const node = btn.querySelector('.count');
+    if (node) node.textContent = "· " + String(c).padStart(2,'0');
+  });
+})();
+
+/* — GRID RENDERING — */
+const grid = document.getElementById('grid');
+const gridList = document.getElementById('grid-list');
+
+function renderGrid(filter){
+  const items = filter==='all' ? WORKS : WORKS.filter(w=>w.cat===filter);
+  grid.innerHTML = items.map((w,i)=>`
+    <article class="card s${w.span}" data-open="${w.id}" data-cursor data-label="View">
+      <div class="row-top">
+        <span class="idx">№ ${String(WORKS.indexOf(w)+1).padStart(3,'0')} / ${String(WORKS.length).padStart(3,'0')}</span>
+        <span class="yr">${w.year} · ${w.cat}</span>
+      </div>
+      <div class="frame">
+        <img src="${w.img}" alt="" />
+        <img class="hover-img" src="${w.alt}" alt="" />
+      </div>
+      <div class="row-bot">
+        <div>
+          <div class="title serif">${w.title}</div>
+          <div class="sub">${w.sub} · ${w.size}</div>
+        </div>
+        <div class="price ${w.sold?'sold':''}">${w.price}</div>
+      </div>
+    </article>
+  `).join('');
+  bindCards();
+}
+
+function renderList(){
+  gridList.innerHTML = WORKS.map((w,i)=>`
+    <article class="card" data-open="${w.id}" data-cursor data-label="View">
+      <div class="frame"><img src="${w.img}" alt="" /></div>
+      <div>
+        <div class="title serif">${w.title}</div>
+        <div class="sub">${w.sub}</div>
+      </div>
+      <div class="sub sub-3">${w.size}</div>
+      <div class="sub sub-4">${w.cat} · ${w.year}</div>
+      <div class="sub">№ ${String(i+1).padStart(3,'0')}</div>
+      <div class="price ${w.sold?'sold':''}">${w.price}</div>
+    </article>
+  `).join('');
+  bindCards();
+}
+
+renderGrid('all');
+renderList();
+
+/* sketchbook strip */
+const skTrack = document.getElementById('sk-track');
+const sketches = WORKS.filter(w=>w.cat==='sketch');
+skTrack.innerHTML = sketches.map((w,i)=>`
+  <div class="sk" data-open="${w.id}" data-cursor data-label="Open">
+    <img src="${w.img}" alt="" />
+    <div class="cap"><span>${w.title.replace(/<[^>]+>/g,'')}</span><span>№ ${String(i+1).padStart(2,'0')}</span></div>
+  </div>
+`).join('');
+
+/* — Filter buttons — */
+const filterBar = document.getElementById('filters');
+filterBar.addEventListener('click', e=>{
+  const b = e.target.closest('button[data-f]');
+  if(!b) return;
+  filterBar.querySelectorAll('button[data-f]').forEach(x=>x.classList.toggle('on', x===b));
+  renderGrid(b.dataset.f);
+});
+
+/* view toggle */
+document.getElementById('view-grid').addEventListener('click', ()=>{
+  grid.classList.remove('list');
+  document.getElementById('view-grid').classList.add('on');
+  document.getElementById('view-list').classList.remove('on');
+});
+document.getElementById('view-list').addEventListener('click', ()=>{
+  grid.classList.add('list');
+  document.getElementById('view-list').classList.add('on');
+  document.getElementById('view-grid').classList.remove('on');
+});
+
+/* — Overlay — */
+const overlay = document.getElementById('overlay');
+let currentIdx = 0;
+
+function openWork(id){
+  const idx = WORKS.findIndex(w=>w.id===id);
+  if(idx<0) return;
+  currentIdx = idx;
+  const w = WORKS[idx];
+  document.getElementById('ov-image').src = w.img;
+  document.getElementById('ov-num').textContent = `№ ${String(idx+1).padStart(3,'0')} / ${String(WORKS.length).padStart(3,'0')} · ${w.cat}`;
+  document.getElementById('ov-title').innerHTML = w.title;
+  document.getElementById('ov-desc').textContent = w.desc;
+  document.getElementById('ov-table').innerHTML = `
+    <tr><td>Medium</td><td>${w.sub}</td></tr>
+    <tr><td>Year</td><td>${w.year}</td></tr>
+    <tr><td>Size</td><td>${w.size}</td></tr>
+    <tr><td>Series</td><td>${w.cat==='painting'?'Currents / oil':w.cat==='ceramic'?'Vessels / clay':w.cat==='sculpture'?'Bearers / figures':'Daily sketchbook'}</td></tr>
+    <tr><td>Status</td><td style="color:${w.sold?'var(--ox)':'var(--bone)'}">${w.price}</td></tr>
+    <tr><td>Catalogue</td><td>SHD-${String(idx+1).padStart(4,'0')}</td></tr>
+  `;
+  overlay.classList.add('on');
+}
+function closeWork(){ overlay.classList.remove('on'); }
+function step(d){
+  let i = (currentIdx + d + WORKS.length) % WORKS.length;
+  openWork(WORKS[i].id);
+}
+
+function bindCards(){
+  document.querySelectorAll('[data-open]').forEach(el=>{
+    el.addEventListener('click', ()=>openWork(el.dataset.open));
+  });
+}
+bindCards();
+
+document.getElementById('ov-close').addEventListener('click', closeWork);
+document.getElementById('ov-prev').addEventListener('click', ()=>step(-1));
+document.getElementById('ov-next').addEventListener('click', ()=>step(1));
+document.addEventListener('keydown', e=>{
+  if(!overlay.classList.contains('on')) return;
+  if(e.key==='Escape') closeWork();
+  if(e.key==='ArrowLeft') step(-1);
+  if(e.key==='ArrowRight') step(1);
+});
+overlay.addEventListener('click', e=>{ if(e.target===overlay) closeWork(); });
+
+/* — Hero stack slow rotate + title sync — */
+(function(){
+  const imgs = document.querySelectorAll('#hero-stack img');
+  const titles = [
+    "<em>Ascension</em>, oil on linen — 2025",
+    "<em>Rust Hymn</em>, oil on canvas — 2024",
+    "Persian <em>Echo</em>, oil on board — 2023",
+    "<em>Candle Bearer I</em>, stoneware — 2025",
+    "<em>Body-Vase</em>, stoneware — 2024",
+  ];
+  let i = 0;
+  setInterval(()=>{
+    imgs[i].classList.remove('on');
+    i = (i+1)%imgs.length;
+    imgs[i].classList.add('on');
+    document.getElementById('hero-title').innerHTML = titles[i];
+  }, 4400);
+})();
+
+/* — Clock — */
+function pad(n){return String(n).padStart(2,'0');}
+function tick(){
+  const d = new Date();
+  document.getElementById('clock').textContent = pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());
+}
+setInterval(tick, 1000); tick();
+
+/* — Reveal on scroll — */
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){ e.target.classList.add('in'); }
+  });
+},{ threshold: 0.15 });
+document.querySelectorAll('.reveal, .display').forEach(el=>io.observe(el));
+
+/* — Cursor — */
+(function(){
+  const dot = document.querySelector('.cursor-dot');
+  const ring = document.querySelector('.cursor-ring');
+  const label = document.querySelector('.cursor-label');
+  let mx=window.innerWidth/2, my=window.innerHeight/2;
+  let rx=mx, ry=my;
+  document.addEventListener('mousemove', e=>{
+    mx=e.clientX; my=e.clientY;
+    dot.style.transform = `translate(${mx}px, ${my}px) translate(-50%,-50%)`;
+    label.style.transform = `translate(${mx}px, ${my}px) translate(18px, 16px)`;
+  });
+  function loop(){
+    rx += (mx-rx)*0.18; ry += (my-ry)*0.18;
+    ring.style.transform = `translate(${rx}px, ${ry}px) translate(-50%,-50%)`;
+    requestAnimationFrame(loop);
+  }
+  loop();
+  document.addEventListener('mousedown', ()=>document.body.classList.add('is-press'));
+  document.addEventListener('mouseup',   ()=>document.body.classList.remove('is-press'));
+  document.body.addEventListener('mouseover', e=>{
+    const t = e.target.closest('[data-cursor]');
+    if(t){
+      document.body.classList.add('is-hover');
+      if(t.dataset.label){ label.textContent = t.dataset.label; document.body.classList.add('has-cursor-label'); }
+      else { document.body.classList.remove('has-cursor-label'); }
+    }
+  });
+  document.body.addEventListener('mouseout', e=>{
+    const t = e.target.closest('[data-cursor]');
+    if(t && !t.contains(e.relatedTarget)){
+      document.body.classList.remove('is-hover','has-cursor-label');
+    }
+  });
+})();
+
+/* — Sketchbook drag-to-scroll — */
+(function(){
+  const track = document.getElementById('sk-track');
+  let down=false, startX=0, startScroll=0;
+  // make horizontal scroll natural with wheel
+  track.addEventListener('wheel', e=>{
+    if(Math.abs(e.deltaY) > Math.abs(e.deltaX)){
+      track.scrollLeft += e.deltaY;
+      e.preventDefault();
+    }
+  }, {passive:false});
+  track.style.overflowX = 'auto';
+  track.style.scrollSnapType = 'x mandatory';
+  // hide scrollbar
+  track.style.scrollbarWidth = 'none';
+  track.style.msOverflowStyle = 'none';
+  const s = document.createElement('style');
+  s.textContent = '#sk-track::-webkit-scrollbar{display:none;}';
+  document.head.appendChild(s);
+
+  track.addEventListener('mousedown', e=>{
+    down=true; startX=e.pageX; startScroll=track.scrollLeft;
+    track.style.cursor='none';
+  });
+  document.addEventListener('mousemove', e=>{
+    if(!down) return;
+    track.scrollLeft = startScroll - (e.pageX - startX);
+  });
+  document.addEventListener('mouseup', ()=>{ down=false; });
+})();
+
+/* — Active nav on scroll — */
+(function(){
+  const links = document.querySelectorAll('nav.center a');
+  const map = { '#works':'works', '#manifesto':'manifesto', '#studio':'studio', '#index':'index', '#contact':'contact' };
+  const ids = Object.values(map);
+  const observer = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        links.forEach(l=>l.classList.toggle('active', l.getAttribute('href')==='#'+e.target.id));
+      }
+    });
+  }, {rootMargin: '-50% 0px -45% 0px'});
+  ids.forEach(id=>{ const el = document.getElementById(id); if(el) observer.observe(el); });
+})();
+
+/* — Smooth anchor scroll — */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click', e=>{
+    const h = a.getAttribute('href');
+    if(h.length>1){
+      const t = document.querySelector(h);
+      if(t){
+        e.preventDefault();
+        const y = t.getBoundingClientRect().top + window.scrollY - 70;
+        window.scrollTo({top:y, behavior:'smooth'});
+      }
+    }
+  });
+});
+
+</script>
+</body>
+</html>
